@@ -1,0 +1,176 @@
+@import "tailwindcss";
+
+@theme {
+  /* Font Families */
+  --font-cinzel: var(--font-cinzel), serif;
+  --font-great-vibes: var(--font-great-vibes), cursive;
+  --font-montserrat: var(--font-montserrat), sans-serif;
+
+  /* Custom Gold Color Palette */
+  --color-gold-50: #FAF6ED;
+  --color-gold-100: #F3E5C8;
+  --color-gold-200: #E6CB93;
+  --color-gold-300: #D9B15F;
+  --color-gold-400: #CC972A;
+  --color-gold-500: #D4AF37; /* Pure Metallic Gold */
+  --color-gold-600: #AA8222;
+  --color-gold-700: #805E15;
+  --color-gold-800: #553D0A;
+  --color-gold-900: #2A1D03;
+
+  /* Deep Black Shades */
+  --color-luxury-black: #070707;
+  --color-luxury-dark: #0D0D0D;
+  --color-luxury-gray: #161616;
+  --color-luxury-card: rgba(18, 18, 18, 0.75);
+
+  /* Animation Overrides & Additions */
+  --animate-float-slow: float 8s ease-in-out infinite;
+  --animate-float-medium: float 5s ease-in-out infinite;
+  --animate-glow-pulse: glowPulse 3s ease-in-out infinite;
+  --animate-lantern-drift: lanternDrift 20s linear infinite;
+  --animate-shine: shine 3s infinite linear;
+}
+
+/* Custom CSS Keyframe Animations */
+@keyframes float {
+  0%, 100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-15px) rotate(1deg);
+  }
+}
+
+@keyframes glowPulse {
+  0%, 100% {
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.15);
+    border-color: rgba(212, 175, 55, 0.2);
+  }
+  50% {
+    box-shadow: 0 0 30px rgba(212, 175, 55, 0.35);
+    border-color: rgba(212, 175, 55, 0.5);
+  }
+}
+
+@keyframes lanternDrift {
+  0% {
+    transform: translateY(105vh) translateX(0px) rotate(0deg);
+    opacity: 0;
+  }
+  10% {
+    opacity: 0.6;
+  }
+  90% {
+    opacity: 0.6;
+  }
+  100% {
+    transform: translateY(-10vh) translateX(30px) rotate(15deg);
+    opacity: 0;
+  }
+}
+
+@keyframes shine {
+  0% {
+    background-position: -200% center;
+  }
+  100% {
+    background-position: 200% center;
+  }
+}
+
+/* Global Reset & Base Elements */
+:root {
+  --background: #070707;
+  --foreground: #F5E6C8;
+  color-scheme: dark;
+}
+
+html {
+  scroll-behavior: smooth;
+  background-color: var(--background);
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-montserrat), sans-serif;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+/* Luxury Scrollbar Styling */
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: #070707;
+}
+
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, #805E15 0%, #D4AF37 50%, #805E15 100%);
+  border-radius: 3px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, #AA8222 0%, #F3E5C8 50%, #AA8222 100%);
+}
+
+/* Selection highlight */
+::selection {
+  background-color: #D4AF37;
+  color: #070707;
+}
+
+/* Utility classes for text and gradients */
+.gold-text-gradient {
+  background: linear-gradient(135deg, #FFF 0%, #F3E5C8 30%, #D4AF37 70%, #AA8222 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.gold-border-gradient {
+  border-image: linear-gradient(to right, #805E15, #D4AF37, #F3E5C8, #D4AF37, #805E15) 1;
+}
+
+.gold-metallic-glow {
+  box-shadow: 0 0 20px rgba(212, 175, 55, 0.25);
+  border: 1px solid rgba(212, 175, 55, 0.3);
+}
+
+.glassmorphism {
+  background: rgba(13, 13, 13, 0.75);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid rgba(212, 175, 55, 0.15);
+}
+
+.glassmorphism-light {
+  background: rgba(255, 255, 255, 0.03);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(212, 175, 55, 0.1);
+}
+
+/* Shimmer metallic text effect */
+.gold-shimmer {
+  background: linear-gradient(
+    to right,
+    #D4AF37 20%,
+    #FFF 40%,
+    #FFF 60%,
+    #D4AF37 80%
+  );
+  background-size: 200% auto;
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  animation: shine 6s linear infinite;
+}
+
+/* Custom styles for envelope */
+.envelope-shadow {
+  box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 100px rgba(212, 175, 55, 0.05);
+}
