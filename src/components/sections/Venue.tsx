@@ -6,9 +6,29 @@ import { MapPin, Navigation, Compass, CheckCircle } from "lucide-react";
 import { WEDDING_CONFIG } from "@/config/wedding";
 import GlassCard from "../ui/GlassCard";
 
+/** goo.gl / maps.app links work for buttons but not inside iframe */
+function resolveMapsEmbedUrl(
+  embedUrl: string,
+  venue: string,
+  address: string
+): string {
+  if (
+    embedUrl.includes("output=embed") ||
+    embedUrl.includes("/maps/embed")
+  ) {
+    return embedUrl;
+  }
+  const query = encodeURIComponent(`${venue}, ${address}`);
+  return `https://maps.google.com/maps?q=${query}&hl=en&z=16&output=embed`;
+}
+
 export default function Venue() {
-  // Extract Nikah event for primary location focus
   const primaryEvent = WEDDING_CONFIG.events[1];
+  const mapsEmbedSrc = resolveMapsEmbedUrl(
+    WEDDING_CONFIG.mapsEmbedUrl,
+    primaryEvent.venue,
+    primaryEvent.address
+  );
 
   return (
     <section
@@ -113,7 +133,7 @@ export default function Venue() {
 
             {/* Embedded maps iframe */}
             <iframe
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3402.7881023773177!2d74.34111327685651!3d31.488737248981324!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x3919044a2c9a7db7%3A0x291d9d7092be01ff!2sGrand+Mosque+Bahria+Town!5e0!3m2!1sen!2s!4v1700000000000!5m2!1sen!2s"
+              src={mapsEmbedSrc}
               width="100%"
               height="100%"
               style={{ border: 0, filter: "grayscale(1) invert(0.9) contrast(1.1) brightness(0.85)" }} // Elegant dark-filtered maps frame!

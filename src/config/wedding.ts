@@ -1,17 +1,68 @@
-// Central configuration file for the luxury wedding invitation website.
-// You can edit any details below to customize the invitation without touching the codebase.
+// ═══════════════════════════════════════════════════════════════════════════════
+//  WEDDING WEBSITE — SAB KUCH YAHIN SE BADLO (ek hi file)
+//  Easy wizard: project folder mein terminal →  node configure.js
+// ═══════════════════════════════════════════════════════════════════════════════
+//
+//  ✏️ DULHA / DULHAN — SIRF YAHAN 2 NAAM BADLO (site + WhatsApp RSVP sab update)
+//
+export const COUPLE_NAMES = {
+  groom: "Asef Shaikh",
+  bride: "Humera Khatib",
+} as const;
+
+/** Apni couple photo — file: public/photos/couple-family.png */
+export const MAIN_COUPLE_PHOTO = "/photos/couple-family.png";
+
+export function getCoupleLabel() {
+  return `${COUPLE_NAMES.groom} & ${COUPLE_NAMES.bride}`;
+}
+
+/** WhatsApp RSVP message — names auto from COUPLE_NAMES */
+export function formatRsvpWhatsappMessage(fields: {
+  name: string;
+  guests: number;
+  attendance: string;
+  notes: string;
+}) {
+  const couple = getCoupleLabel();
+  const notes = fields.notes.trim() || "None";
+  return (
+    `Assalamu Alaikum! I would like to RSVP for the wedding of ${couple}.\n\n` +
+    `*Name:* ${fields.name}\n` +
+    `*Number of Guests:* ${fields.guests}\n` +
+    `*Attendance:* ${fields.attendance}\n` +
+    `*Special Wishes/Dietary:* ${notes}\n\n` +
+    `Thank you!`
+  );
+}
+
+//
+//  🎵 MUSIC
+//     • Apni file: public/music/song.mp3  →  musicUrl: "/music/song.mp3"
+//     • Ya koi online direct MP3 link paste karo
+//
+//  📷 PHOTOS (gallery, story, events, ogImage)
+//     • Local: public/photos/1.jpg  →  src: "/photos/1.jpg"
+//     • Online: image ka direct URL (Copy image address)
+//     • gallery[] = website photo grid | story[].image = timeline | events[].image = event card
+//
+//  🗺️ MAPS
+//     • mapsEmbedUrl = bada map (Venue section) — Google Maps → Share → Embed a map → src copy
+//     • events[].mapsLink = har event ka Directions button — Share → Copy link
+//     • events[].venue + address = naam aur poora address
+//
+// ═══════════════════════════════════════════════════════════════════════════════
 
 export const WEDDING_CONFIG = {
-  // Theme & SEO Meta
-  title: "The Wedding of Ahmad & Sarah",
-  description: "You are cordially invited to celebrate the union of Ahmad Suleiman & Sarah Al-Rashid. Discover event details, schedule, RSVP, and venue directions.",
-  ogImage: "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=1200", // Premium wedding image preview
+  // ─── Site title (auto from COUPLE_NAMES upar) ───
+  title: `The Wedding of ${COUPLE_NAMES.groom} & ${COUPLE_NAMES.bride}`,
+  description: `You are cordially invited to celebrate the union of ${COUPLE_NAMES.groom} & ${COUPLE_NAMES.bride}. Discover event details, schedule, RSVP, and venue directions.`,
+  ogImage: MAIN_COUPLE_PHOTO, // WhatsApp / link share preview
   siteUrl: "https://ahmad-sarah-wedding.vercel.app",
 
-  // Couple Details
   groom: {
-    name: "Asef Shaikh",
-    fullname: "Ahmad Ibn Ibrahim Suleiman",
+    name: COUPLE_NAMES.groom,
+    fullname: "Asef Shaikh",
     family: {
       father: "Mr. Ibrahim Suleiman",
       mother: "Mrs. Aminah Suleiman",
@@ -19,8 +70,8 @@ export const WEDDING_CONFIG = {
     },
   },
   bride: {
-    name: "Humera Khatib",
-    fullname: "Sarah Bint Tariq Al-Rashid",
+    name: COUPLE_NAMES.bride,
+    fullname: "Humera Khatib",
     family: {
       father: "Mr. Tariq Al-Rashid",
       mother: "Mrs. Fatima Al-Rashid",
@@ -28,31 +79,35 @@ export const WEDDING_CONFIG = {
     },
   },
 
-  // Quranic Blessing / Opening Quote
   quranicQuote: {
     arabic: "وَمِنْ آيَاتِهِ أَنْ خَلَقَ لَكُم مِّنْ أَنفُسِكُمْ أَزْوَاجًا لِّتَسْكُنُوا إِلَيْهَا وَجَعَلَ بَيْنَكُم مَّوَدَّةً وَرَحْمَةً",
     translation: "And among His signs is that He created for you spouses from among yourselves that you may find tranquility in them; and He placed between you affection and mercy.",
     surah: "Surah Ar-Rum [30:21]",
   },
 
-  // Event Date (ISO format for countdown - set to a future date in 2026 or later)
-  eventDate: "2026-10-15T16:00:00+05:30", // Formatted in ISO format
+  // ─── Date (countdown + scratch reveal) ───
+  eventDate: "2026-10-15T16:00:00+05:30", // ISO: 2026-10-15T16:00:00+05:30
   eventDateDisplay: "SUNDAY 15 October 2026",
 
-  // Background Music
-  musicUrl: "https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3", // Smooth soft cinematic instrumental piano/string track
+  // ─── 🎵 BACKGROUND MUSIC (Shukran Allah — Dropbox; dl=1 for playback) ───
+  musicUrl:
+    "https://www.dropbox.com/scl/fi/ha2arpph8ln0jpafw99z9/Shukran-Allah-slowed-reverb.mp3?rlkey=2ik4r9kcfhrtm2eepbo7p6106&st=z05jrv2s&dl=1",
 
-  // RSVP WhatsApp Configurations
-  rsvpWhatsAppNumber: "+91 +91 9168501790", // Target phone number (include country code, e.g., +91, +1, etc.)
-  whatsappTemplate: "Assalamu Alaikum! I would like to RSVP for the wedding of Ahmad & Sarah.\n\n*Name:* [NAME]\n*Number of Guests:* [GUESTS]\n*Attendance:* [ATTENDANCE]\n*Special Wishes/Dietary:* [NOTES]\n\nThank you!",
+  // ─── 🗺️ BIG MAP (iframe) — goo.gl / Share link YAHAN NAHI; embed URL ya query niche ───
+  // mapsLink (events) = https://maps.app.goo.gl/... OK for "Navigate" button
+  mapsEmbedUrl:
+    "https://maps.google.com/maps?q=18.7107866,76.0680032&hl=en&z=16&output=embed",
 
-  // Couple's Story Timeline
+  // ─── RSVP WhatsApp (country code zaroori, e.g. +919168501790) ───
+  rsvpWhatsAppNumber: "+919168501790",
+
+  // ─── 📷 STORY TIMELINE PHOTOS ───
   story: [
     {
       year: "2023",
       title: "First Meeting",
       description: "Our families introduced us, and from our very first conversation, we knew there was a special bond. A connection built on mutual respect and shared values.",
-      image: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=600",
+      image: MAIN_COUPLE_PHOTO,
     },
     {
       year: "2024",
@@ -68,7 +123,7 @@ export const WEDDING_CONFIG = {
     },
   ],
 
-  // Wedding Events (Mehndi, Nikah, Walima)
+  // ─── Events + 🗺️ mapsLink per ceremony ───
   events: [
     {
       id: "mehndi",
@@ -78,7 +133,7 @@ export const WEDDING_CONFIG = {
       time: "06:00 PM onwards",
       venue: "Grand Ballroom, The Palace Hotel",
       address: "128 Luxury Avenue, Downtown",
-      mapsLink: "https://maps.google.com/?q=The+Palace+Hotel",
+      mapsLink: "sonpeth",
       image: "https://images.unsplash.com/photo-1605001011156-cbf0b0f67a51?q=80&w=600",
       description: "Join us for a vibrant evening filled with traditional music, henna application, and festive family dances to kick off the wedding celebrations.",
     },
@@ -88,10 +143,10 @@ export const WEDDING_CONFIG = {
       subtitle: "The Sacred Covenant",
       date: "Friday, August 14, 2026",
       time: "03:00 PM onwards",
-      venue: "Al-Noor Grand Mosque Hall",
-      address: "450 Crescent Boulevard, West Wing",
-      mapsLink: "https://maps.google.com/?q=Grand+Mosque",
-      image: "https://images.unsplash.com/photo-1519225495810-7512c696505a?q=80&w=600",
+      venue: "Rajiv Gandhi School Kaij",
+      address: "Rajiv Gandhi School, Kaij (Dargah Masjid area)",
+      mapsLink: "https://maps.app.goo.gl/kjtxZfQXWbLcDCe38",
+      image: MAIN_COUPLE_PHOTO,
       description: "In accordance with Sunnah, we will execute our Nikah contract. We highly request your presence and prayers for our new beginning.",
     },
     {
@@ -108,35 +163,16 @@ export const WEDDING_CONFIG = {
     },
   ],
 
-  // Gallery Photos (High resolution luxury wedding photography)
+  // ─── 📷 GALLERY — pehli photo apki (couple-family.png); aur add: public/photos/2.jpg ───
   gallery: [
     {
-      src: "https://images.unsplash.com/photo-1519741497674-611481863552?q=80&w=800",
-      caption: "Sarah & Ahmad",
+      src: MAIN_COUPLE_PHOTO,
+      caption: `${COUPLE_NAMES.bride}, ${COUPLE_NAMES.groom} & Family`,
     },
-    {
-      src: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?q=80&w=800",
-      caption: "A Walk of Love",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?q=80&w=800",
-      caption: "Infinite Promises",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1583939003579-730e3918a45a?q=80&w=800",
-      caption: "Traditional Splendors",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1502602898657-3e91760cbb34?q=80&w=800",
-      caption: "A Journey Begins",
-    },
-    {
-      src: "https://images.unsplash.com/photo-1469371670807-013ccf25f16a?q=80&w=800",
-      caption: "Beautiful Moments",
-    },
+    // Nayi photo: public/photos/2.jpg rakho, niche copy-paste block jodo:
+    // { src: "/photos/2.jpg", caption: "Your caption" },
   ],
 
-  // Family details lists (side-by-side)
   groomFamily: [
     { relation: "Parents", names: ["Mr. Ibrahim Suleiman", "Mrs. Aminah Suleiman"] },
     { relation: "Grandparents", names: ["Haji Abdul-Rahman", "Late Haji Yusuf Suleiman"] },

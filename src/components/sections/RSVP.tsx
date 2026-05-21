@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import { motion } from "framer-motion";
 import { MessageSquare, Users, User, Send, Check } from "lucide-react";
-import { WEDDING_CONFIG } from "@/config/wedding";
+import { WEDDING_CONFIG, formatRsvpWhatsappMessage } from "@/config/wedding";
 import GlassCard from "../ui/GlassCard";
 
 export default function RSVP() {
@@ -22,12 +22,12 @@ export default function RSVP() {
 
     setIsSubmitting(true);
 
-    // Build the beautiful template string
-    let message = WEDDING_CONFIG.whatsappTemplate
-      .replace("[NAME]", name.trim())
-      .replace("[GUESTS]", guests.toString())
-      .replace("[ATTENDANCE]", attendance)
-      .replace("[NOTES]", notes.trim() ? notes.trim() : "None");
+    const message = formatRsvpWhatsappMessage({
+      name: name.trim(),
+      guests,
+      attendance,
+      notes,
+    });
 
     // URL encode the message text
     const encodedText = encodeURIComponent(message);

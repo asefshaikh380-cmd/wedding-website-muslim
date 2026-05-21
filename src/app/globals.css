@@ -174,3 +174,118 @@ body {
 .envelope-shadow {
   box-shadow: 0 30px 60px rgba(0, 0, 0, 0.8), 0 0 100px rgba(212, 175, 55, 0.05);
 }
+
+/* Royal door opening intro */
+.royal-door-scene {
+  transform-style: preserve-3d;
+}
+
+.royal-door {
+  backface-visibility: hidden;
+  will-change: transform;
+}
+
+.royal-door-left {
+  box-shadow: 4px 0 30px rgba(0, 0, 0, 0.85);
+}
+
+.royal-door-right {
+  box-shadow: -4px 0 30px rgba(0, 0, 0, 0.85);
+}
+
+.royal-scratch-panel {
+  background: radial-gradient(
+    ellipse at center,
+    rgba(212, 175, 55, 0.06) 0%,
+    rgba(7, 7, 7, 0.95) 70%
+  );
+  box-shadow: inset 0 0 40px rgba(212, 175, 55, 0.08);
+}
+
+.royal-intro-bg {
+  background: linear-gradient(180deg, #0a0806 0%, #030303 40%, #050505 100%);
+}
+
+.royal-arch-frame {
+  padding: 0.5rem;
+  background: linear-gradient(
+    180deg,
+    rgba(212, 175, 55, 0.25) 0%,
+    rgba(128, 94, 21, 0.15) 50%,
+    rgba(42, 29, 3, 0.4) 100%
+  );
+  border-radius: 2.75rem 2.75rem 0.5rem 0.5rem;
+  box-shadow:
+    0 0 0 1px rgba(212, 175, 55, 0.2),
+    0 20px 60px rgba(0, 0, 0, 0.8);
+}
+
+.royal-ornament-divider {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    #d4af37 20%,
+    #f3e5c8 50%,
+    #d4af37 80%,
+    transparent 100%
+  );
+}
+
+.royal-enter-btn {
+  background: linear-gradient(
+    180deg,
+    #f3e5c8 0%,
+    #d4af37 35%,
+    #aa8222 70%,
+    #805e15 100%
+  );
+  border: 1px solid rgba(243, 229, 200, 0.5);
+  box-shadow:
+    0 4px 20px rgba(212, 175, 55, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.royal-enter-btn:hover {
+  box-shadow:
+    0 6px 28px rgba(212, 175, 55, 0.5),
+    inset 0 1px 0 rgba(255, 255, 255, 0.4);
+}
+
+.royal-crown-glow {
+  filter: drop-shadow(0 0 12px rgba(212, 175, 55, 0.7));
+}
+
+.royal-scratch-frame {
+  background: linear-gradient(
+    145deg,
+    rgba(42, 29, 3, 0.5) 0%,
+    rgba(13, 13, 13, 0.9) 50%,
+    rgba(42, 29, 3, 0.4) 100%
+  );
+}
+
+@keyframes doorCreak {
+  0%,
+  100% {
+    transform: rotateY(0deg);
+  }
+  50% {
+    transform: rotateY(-2deg);
+  }
+}
+
+@keyframes sparkleBurst {
+  0% {
+    opacity: 0;
+    transform: scale(0.5);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.2);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.5);
+  }
+}

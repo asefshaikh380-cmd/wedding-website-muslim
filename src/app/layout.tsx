@@ -1,7 +1,9 @@
 import type { Metadata, Viewport } from "next";
 import { Cinzel, Great_Vibes, Montserrat } from "next/font/google";
 import "./globals.css";
-import { WEDDING_CONFIG } from "@/config/wedding";
+import { WEDDING_CONFIG, getCoupleLabel } from "@/config/wedding";
+
+const coupleLabel = getCoupleLabel();
 
 // Load Google Fonts
 const cinzel = Cinzel({
@@ -27,18 +29,19 @@ const montserrat = Montserrat({
 
 // Configure SEO and Social Media Previews (Open Graph / Twitter)
 export const metadata: Metadata = {
+  metadataBase: new URL(WEDDING_CONFIG.siteUrl),
   title: WEDDING_CONFIG.title,
   description: WEDDING_CONFIG.description,
   keywords: [
     "Wedding Invitation",
     "Islamic Wedding",
-    "Ahmad and Sarah Wedding",
+    `${WEDDING_CONFIG.groom.name} and ${WEDDING_CONFIG.bride.name} Wedding`,
     "Online Invitation",
     "Luxury Wedding Website",
     "Nikah Invitation",
     "Walima Invitation",
   ],
-  authors: [{ name: "Ahmad & Sarah" }],
+  authors: [{ name: coupleLabel }],
   openGraph: {
     title: WEDDING_CONFIG.title,
     description: WEDDING_CONFIG.description,
@@ -49,7 +52,7 @@ export const metadata: Metadata = {
         url: WEDDING_CONFIG.ogImage,
         width: 1200,
         height: 630,
-        alt: "Ahmad & Sarah Wedding Invitation",
+        alt: `${coupleLabel} Wedding Invitation`,
       },
     ],
     locale: "en_US",

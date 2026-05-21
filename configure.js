@@ -9,108 +9,213 @@ const rl = readline.createInterface({
   output: process.stdout,
 });
 
-const question = (query) => {
-  return new Promise((resolve) => rl.question(query, resolve));
-};
+const question = (q) => new Promise((resolve) => rl.question(q, resolve));
+
+function extractString(key, content, multiline = false) {
+  if (multiline) {
+    const re = new RegExp(`${key}:\\s*\\n\\s*"([^"]*(?:\\\\.[^"]*)*)"`, "s");
+    const m = content.match(re);
+    return m ? m[1].replace(/\\n/g, "\n") : null;
+  }
+  const re = new RegExp(`${key}:\\s*"([^"]*)"`);
+  const m = content.match(re);
+  return m ? m[1] : null;
+}
+
+function replaceString(key, value, content, multiline = false) {
+  const escaped = value.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+  if (multiline) {
+    const re = new RegExp(`(${key}:\\s*\\n\\s*")([^"]*(?:\\\\.[^"]*)*)(")`, "s");
+    return content.replace(re, `$1${escaped}$3`);
+  }
+  const re = new RegExp(`(${key}:\\s*")([^"]*)(")`);
+  return content.replace(re, `$1${escaped}$3`);
+}
+
+function extractGallery(content) {
+  const block = content.match(/gallery:\s*\[([\s\S]*?)\],\s*\n\s*groomFamily/);
+  if (!block) return [];
+  const items = [...block[1].matchAll(/src:\s*"([^"]*)"/g)].map((m) => m[1]);
+  const captions = [...block[1].matchAll(/caption:\s*"([^"]*)"/g)].map((m) => m[1]);
+  return items.map((src, i) => ({ src, caption: captions[i] || "" }));
+}
+
+function replaceGalleryItem(content, index, src, caption) {
+  const galleryBlock = content.match(/(gallery:\s*\[)([\s\S]*?)(\],\s*\n\s*groomFamily)/);
+  if (!galleryBlock) return content;
+
+  const items = [...galleryBlock[2].matchAll(/\{[\s\S]*?\}/g)].map((m) => m[0]);
+  if (index >= items.length) return content;
+
+  items[index] = items[index]
+    .replace(/src:\s*"[^"]*"/, `src: "${src.replace(/"/g, '\\"')}"`)
+    .replace(/caption:\s*"[^"]*"/, `caption: "${caption.replace(/"/g, '\\"')}"`);
+
+  const newGallery = items.join(",\n    ");
+  return content.replace(galleryBlock[0], `${galleryBlock[1]}${newGallery}${galleryBlock[3]}`);
+}
+
+function extractEventField(content, eventId, field) {
+  const re = new RegExp(
+    `id:\\s*"${eventId}"[\\s\\S]*?${field}:\\s*"([^"]*)"`,
+    "m"
+  );
+  const m = content.match(re);
+  return m ? m[1] : null;
+}
+
+function replaceEventField(content, eventId, field, value) {
+  const re = new RegExp(
+    `(id:\\s*"${eventId}"[\\s\\S]*?${field}:\\s*")([^"]*)(")`,
+    "m"
+  );
+  return content.replace(re, `$1${value.replace(/\\/g, "\\\\").replace(/"/g, '\\"')}$3`);
+}
 
 async function main() {
-  console.log("\n==============================================");
-  console.log("💍 LUXURY WEDDING CONFIGURATION WIZARD 💍");
-  console.log("==============================================\n");
-  console.log("This wizard will help you easily update key details on the wedding website.");
-  console.log("Leave any field blank to keep its current value.\n");
+  console.log("\n================================================");
+  console.log("     WEDDING WEBSITE — SETUP WIZARD");
+  console.log("     (Music, Photos, Maps, Names, Date)");
+  console.log("================================================\n");
+  console.log("Har sawal par Enter = purani value rahegi");
+  console.log("Local file example: /music/song.mp3  ya  /photos/1.jpg\n");
 
   try {
-    // Read the current config file
-    let configContent = fs.readFileSync(CONFIG_PATH, "utf8");
+    let content = fs.readFileSync(CONFIG_PATH, "utf8");
 
-    // Extract current values using regex (safe placeholders)
-    const groomNameMatch = configContent.match(/groom:\s*{\s*name:\s*"([^"]+)"/);
-    const brideNameMatch = configContent.match(/bride:\s*{\s*name:\s*"([^"]+)"/);
-    const dateMatch = configContent.match(/eventDate:\s*"([^"]+)"/);
-    const dateDisplayMatch = configContent.match(/eventDateDisplay:\s*"([^"]+)"/);
-    const rsvpWhatsAppMatch = configContent.match(/rsvpWhatsAppNumber:\s*"([^"]+)"/);
-    const venueMatch = configContent.match(/venue:\s*"([^"]+)"/);
-
-    const currentGroom = groomNameMatch ? groomNameMatch[1] : "Ahmad Suleiman";
-    const currentBride = brideNameMatch ? brideNameMatch[1] : "Sarah Al-Rashid";
-    const currentDate = dateMatch ? dateMatch[1] : "2026-08-15T16:00:00+05:30";
-    const currentDateDisplay = dateDisplayMatch ? dateDisplayMatch[1] : "Saturday, 15th August 2026";
-    const currentRSVP = rsvpWhatsAppMatch ? rsvpWhatsAppMatch[1] : "+1234567890";
-
-    // 1. Groom's Name
-    const groomInput = await question(`1. Groom's Name [Current: ${currentGroom}]: `);
-    const groomName = groomInput.trim() || currentGroom;
-
-    // 2. Bride's Name
-    const brideInput = await question(`2. Bride's Name [Current: ${currentBride}]: `);
-    const brideName = brideInput.trim() || currentBride;
-
-    // 3. Wedding Date (Display format)
-    const dateDisplayInput = await question(`3. Wedding Date Display (e.g., Saturday, 15th August 2026) [Current: ${currentDateDisplay}]: `);
-    const dateDisplay = dateDisplayInput.trim() || currentDateDisplay;
-
-    // 4. ISO Wedding Date (for Countdown)
-    console.log("\n--- Countdown Timer Setup ---");
-    console.log("Format: YYYY-MM-DDTHH:MM:SS+TimezoneOffset (Example: 2026-08-15T16:00:00+05:30)");
-    const dateInput = await question(`4. Date & Time for Countdown [Current: ${currentDate}]: `);
-    const eventDate = dateInput.trim() || currentDate;
-
-    // 5. RSVP WhatsApp Number
-    console.log("\n--- RSVP Configuration ---");
-    console.log("Must include country code (e.g. +911234567890 or +1234567890)");
-    const rsvpInput = await question(`5. WhatsApp RSVP Number [Current: ${currentRSVP}]: `);
-    const rsvpWhatsAppNumber = rsvpInput.trim() || currentRSVP;
-
-    // Execute updates using regex replaces
-    let updatedContent = configContent;
-
-    // Replace Groom Name
-    updatedContent = updatedContent.replace(
-      /(groom:\s*{\s*name:\s*")([^"]+)(")/,
-      `$1${groomName}$3`
+    const coupleMatch = content.match(
+      /export const COUPLE_NAMES = \{[\s\S]*?groom:\s*"([^"]*)"[\s\S]*?bride:\s*"([^"]*)"/
     );
 
-    // Replace Bride Name
-    updatedContent = updatedContent.replace(
-      /(bride:\s*{\s*name:\s*")([^"]+)(")/,
-      `$1${brideName}$3`
+    const current = {
+      groom: coupleMatch ? coupleMatch[1] : "Groom",
+      bride: coupleMatch ? coupleMatch[2] : "Bride",
+      eventDateDisplay: extractString("eventDateDisplay", content),
+      eventDate: extractString("eventDate", content),
+      rsvp: extractString("rsvpWhatsAppNumber", content),
+      musicUrl: extractString("musicUrl", content),
+      mapsEmbedUrl: extractString("mapsEmbedUrl", content),
+      ogImage: extractString("ogImage", content),
+      gallery: extractGallery(content),
+    };
+
+    // ─── BASIC INFO ───
+    console.log("--- NAAM AUR DATE ---");
+    console.log("   Naam badalne par site + WhatsApp RSVP dono update honge.\n");
+    const groomName =
+      (await question(`1. Dulha ka naam [${current.groom}]: `)).trim() || current.groom;
+    const brideName =
+      (await question(`2. Dulhan ka naam [${current.bride}]: `)).trim() || current.bride;
+    const dateDisplay =
+      (await question(`3. Date display [${current.eventDateDisplay}]: `)).trim() ||
+      current.eventDateDisplay;
+    console.log("\n   Countdown ISO format: 2026-10-15T16:00:00+05:30");
+    const eventDate =
+      (await question(`4. Countdown date/time [${current.eventDate}]: `)).trim() ||
+      current.eventDate;
+    const rsvp =
+      (await question(`5. WhatsApp RSVP (+91...) [${current.rsvp}]: `)).trim() || current.rsvp;
+
+    // ─── MUSIC ───
+    console.log("\n--- MUSIC ---");
+    console.log("   Apni MP3: public/music/song.mp3 → likho: /music/song.mp3\n");
+    const musicUrl =
+      (await question(`6. Music URL [${current.musicUrl}]: `)).trim() || current.musicUrl;
+
+    // ─── MAPS ───
+    console.log("\n--- MAPS ---");
+    console.log("   Bada map: Google Maps → Share → Embed a map → <iframe src=\"...\"> copy");
+    console.log("   Chota link: Share → Copy link\n");
+    const mapsEmbed =
+      (await question(`7. Embed map URL (bada map) [skip=keep]: `)).trim() ||
+      current.mapsEmbedUrl;
+
+    const nikahVenue =
+      (await question(
+        `8. Nikah venue naam [${extractEventField(content, "nikah", "venue")}]: `
+      )).trim() || extractEventField(content, "nikah", "venue");
+    const nikahAddress =
+      (await question(
+        `9. Nikah address [${extractEventField(content, "nikah", "address")}]: `
+      )).trim() || extractEventField(content, "nikah", "address");
+    const nikahMap =
+      (await question(
+        `10. Nikah Maps link [${extractEventField(content, "nikah", "mapsLink")}]: `
+      )).trim() || extractEventField(content, "nikah", "mapsLink");
+
+    const mehndiMap =
+      (await question(
+        `11. Mehndi Maps link [${extractEventField(content, "mehndi", "mapsLink")}]: `
+      )).trim() || extractEventField(content, "mehndi", "mapsLink");
+    const walimaMap =
+      (await question(
+        `12. Walima Maps link [${extractEventField(content, "walima", "mapsLink")}]: `
+      )).trim() || extractEventField(content, "walima", "mapsLink");
+
+    // ─── PHOTOS ───
+    console.log("\n--- PHOTOS ---");
+    console.log("   Social preview (WhatsApp link image):");
+    const ogImage =
+      (await question(`13. Preview image URL [${current.ogImage?.slice(0, 50)}...]: `)).trim() ||
+      current.ogImage;
+
+    const galleryCount = current.gallery.length;
+    console.log(`\n   Gallery: ${galleryCount} photos. Kitni update karni hain? (0-${galleryCount}, 0=skip)`);
+    const countInput = await question(`14. Gallery photos to update (number): `);
+    const updateCount = Math.min(
+      galleryCount,
+      Math.max(0, parseInt(countInput.trim(), 10) || 0)
     );
 
-    // Replace Event Date Display
-    updatedContent = updatedContent.replace(
-      /(eventDateDisplay:\s*")([^"]+)(")/,
-      `$1${dateDisplay}$3`
+    const galleryUpdates = [];
+    for (let i = 0; i < updateCount; i++) {
+      const g = current.gallery[i];
+      console.log(`\n   --- Gallery photo ${i + 1} ---`);
+      const src =
+        (await question(`       Image path/URL [${g.src.slice(0, 55)}...]: `)).trim() || g.src;
+      const caption =
+        (await question(`       Caption [${g.caption}]: `)).trim() || g.caption;
+      galleryUpdates.push({ index: i, src, caption });
+    }
+
+    // ─── APPLY ───
+    let updated = content;
+
+    updated = updated.replace(
+      /export const COUPLE_NAMES = \{\s*groom:\s*"[^"]*",\s*bride:\s*"[^"]*",\s*\} as const;/,
+      `export const COUPLE_NAMES = {\n  groom: "${groomName}",\n  bride: "${brideName}",\n} as const;`
     );
+    updated = replaceString("eventDateDisplay", dateDisplay, updated);
+    updated = replaceString("eventDate", eventDate, updated);
+    updated = replaceString("rsvpWhatsAppNumber", rsvp, updated);
+    updated = replaceString("musicUrl", musicUrl, updated);
+    updated = replaceString("mapsEmbedUrl", mapsEmbed, updated);
+    updated = replaceString("ogImage", ogImage, updated);
 
-    // Replace ISO Event Date
-    updatedContent = updatedContent.replace(
-      /(eventDate:\s*")([^"]+)(")/,
-      `$1${eventDate}$3`
-    );
+    updated = replaceEventField(updated, "nikah", "venue", nikahVenue);
+    updated = replaceEventField(updated, "nikah", "address", nikahAddress);
+    updated = replaceEventField(updated, "nikah", "mapsLink", nikahMap);
+    updated = replaceEventField(updated, "mehndi", "mapsLink", mehndiMap);
+    updated = replaceEventField(updated, "walima", "mapsLink", walimaMap);
 
-    // Replace RSVP WhatsApp
-    updatedContent = updatedContent.replace(
-      /(rsvpWhatsAppNumber:\s*")([^"]+)(")/,
-      `$1${rsvpWhatsAppNumber}$3`
-    );
+    for (const g of galleryUpdates) {
+      updated = replaceGalleryItem(updated, g.index, g.src, g.caption);
+    }
 
-    // Write back the changes
-    fs.writeFileSync(CONFIG_PATH, updatedContent, "utf8");
+    fs.writeFileSync(CONFIG_PATH, updated, "utf8");
 
-    console.log("\n==============================================");
-    console.log("🎉 CONFIGURATION SUCCESSFUL! 🎉");
-    console.log("==============================================");
-    console.log(`- Groom Name: ${groomName}`);
-    console.log(`- Bride Name: ${brideName}`);
-    console.log(`- Date Display: ${dateDisplay}`);
-    console.log(`- Countdown Date: ${eventDate}`);
-    console.log(`- RSVP WhatsApp: ${rsvpWhatsAppNumber}`);
-    console.log("\nChanges are immediately live! Check your browser.");
-    console.log("==============================================\n");
-
-  } catch (error) {
-    console.error("An error occurred while updating configuration:", error);
+    console.log("\n================================================");
+    console.log("     SAVED!  File: src/config/wedding.ts");
+    console.log("================================================");
+    console.log(`  Dulha: ${groomName}`);
+    console.log(`  Dulhan: ${brideName}`);
+    console.log(`  WhatsApp RSVP ab likhega: wedding of ${groomName} & ${brideName}`);
+    console.log(`  Music: ${musicUrl}`);
+    console.log(`  Gallery updated: ${galleryUpdates.length} photo(s)`);
+    console.log("\n  Browser refresh karo (npm run dev chal raha ho to).");
+    console.log("  Local files: public/music/  aur  public/photos/\n");
+  } catch (err) {
+    console.error("Error:", err.message);
   } finally {
     rl.close();
   }
